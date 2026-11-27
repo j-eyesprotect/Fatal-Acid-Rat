@@ -1,0 +1,44 @@
+# Dossiers de build CMake
+build/
+build-*/
+out/
+cmake-build-*/
+
+# Fichiers générés par CMake
+CMakeFiles/
+CMakeCache.txt
+cmake_install.cmake
+*.cmake
+!CMakeLists.txt
+
+# Fichiers de compilation
+*.obj
+*.o
+*.a
+*.lib
+*.exe
+*.dll
+*.pdb
+*.ilk
+*.exp
+
+# JUCE (si tu utilises Projucer en plus de CMake)
+JuceLibraryCode/
+*.jucer.bak
+
+# Dossiers d'IDE
+.vs/
+.vscode/
+*.sln
+*.vcxproj
+*.vcxproj.filters
+*.vcxproj.user
+.idea/
+
+# Fichiers temporaires Windows
+Thumbs.db
+desktop.ini
+
+# Fichiers temporaires divers
+*.log
+*.tmp
