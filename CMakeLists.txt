@@ -24,7 +24,10 @@ juce_add_plugin(AcidTB303
 target_sources(AcidTB303
     PRIVATE
         Source/PluginProcessor.cpp
-        Source/PluginEditor.cpp)
+        Source/PluginEditor.cpp
+        Source/Oscillator.h
+        Source/DiodeLadderFilter.h
+        Source/Envelope.h)
 
 target_compile_definitions(AcidTB303
     PUBLIC
@@ -41,3 +44,12 @@ target_link_libraries(AcidTB303
         juce::juce_recommended_config_flags
         juce::juce_recommended_lto_flags
         juce::juce_recommended_warning_flags)
+
+# ATTENTION : renommage temporaire du binaire Standalone uniquement, le
+# temps de contourner une ancienne instance d'AcidTB303.exe restee bloquee
+# en memoire (verrouille le fichier a l'ecriture). Le nom de la fenetre/du
+# plugin (PRODUCT_NAME) ne change pas, seul le nom de fichier .exe change.
+# A RETIRER une fois l'ancien processus ferme manuellement.
+if (TARGET AcidTB303_Standalone)
+    set_target_properties(AcidTB303_Standalone PROPERTIES OUTPUT_NAME "AcidTB303_dev")
+endif()
