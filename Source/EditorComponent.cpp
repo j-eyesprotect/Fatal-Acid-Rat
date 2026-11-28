@@ -238,9 +238,11 @@ void AcidTB303AudioProcessorEditor::resized()
     // waveform reste plus etroite : son contenu (case + fleche) n'a pas
     // besoin de la meme largeur qu'un cadran.
     constexpr int knobColumnWidth      = 138; // 110 * 1.25
-    constexpr int waveformColumnWidth  = 110;
+    constexpr int waveformColumnWidth  = 130; // Phase 4h : case agrandie, un peu plus de place
     constexpr int knobControlHeight    = 138; // 110 * 1.25
-    constexpr int waveformControlHeight = 26; // juste la case du selecteur, pas toute la colonne
+    constexpr int waveformControlHeight = 34; // Phase 4h (retour utilisateur) : case encore
+                                               // trop petite a 26px, agrandie pour avoir le
+                                               // meme poids visuel que les cadrans a cote
 
     const int rowWidth   = knobColumnWidth * (numColumns - 1) + waveformColumnWidth;
     const int sideMargin = juce::jmax (0, (area.getWidth() - rowWidth) / 2);

@@ -72,7 +72,9 @@ public:
     // hauteur du composant).
     juce::Font getComboBoxFont (juce::ComboBox&) override
     {
-        return juce::Font (juce::FontOptions (13.0f));
+        // Agrandie (Phase 4h, retour utilisateur) pour que la case du
+        // selecteur ait le meme poids visuel que les cadrans a cote.
+        return juce::Font (juce::FontOptions (18.0f));
     }
 
     juce::Font getPopupMenuFont() override
@@ -199,9 +201,9 @@ public:
         g.drawRoundedRectangle (bounds, 3.0f, 1.0f);
 
         juce::Path arrow;
-        const float arrowX = bounds.getRight() - 16.0f;
+        const float arrowX = bounds.getRight() - 18.0f;
         const float arrowY = bounds.getCentreY();
-        arrow.addTriangle (arrowX - 4.0f, arrowY - 2.5f, arrowX + 4.0f, arrowY - 2.5f, arrowX, arrowY + 3.5f);
+        arrow.addTriangle (arrowX - 5.0f, arrowY - 3.0f, arrowX + 5.0f, arrowY - 3.0f, arrowX, arrowY + 4.5f);
         g.setColour (box.findColour (juce::ComboBox::arrowColourId));
         g.fillPath (arrow);
     }
