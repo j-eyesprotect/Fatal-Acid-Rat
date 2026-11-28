@@ -102,7 +102,7 @@ void AcidTB303AudioProcessorEditor::paint (juce::Graphics& g)
 
     g.setColour (juce::Colours::white);
     g.setFont (juce::FontOptions (14.0f));
-    g.drawFittedText ("AcidTB303 - Phase 3 : glide/legato + accent + sequenceur",
+    g.drawFittedText ("Fatal-Acid-Rat - Phase 3 : glide/legato + accent + sequenceur",
                        getLocalBounds().removeFromTop (24),
                        juce::Justification::centred, 1);
 }
