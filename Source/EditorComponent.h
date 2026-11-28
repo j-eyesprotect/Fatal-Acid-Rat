@@ -4,6 +4,7 @@
 #include <juce_audio_utils/juce_audio_utils.h>
 #include "PluginProcessor.h"
 #include "StepSequencerView.h"
+#include "AcidLookAndFeel.h"
 
 class AcidTB303AudioProcessorEditor : public juce::AudioProcessorEditor,
                                       private juce::Timer
@@ -20,6 +21,16 @@ private:
     // bouton Seq (qui peut aussi changer via l'automation Ableton, d'ou
     // le polling par timer plutot qu'un simple callback de bouton).
     void timerCallback() override;
+
+    // --- Logo en fond d'ecran (Phase 4d) -------------------------------------
+    // Logo fourni par l'utilisateur, integre tel quel (non decoupe, non
+    // recolore) en fond de toute la fenetre -- y compris derriere le panneau
+    // des knobs, a sa demande. Pas d'effet d'animation/halo (retire suite a
+    // son retour sur la version precedente) : juste l'image, affichee en
+    // conservant ses proportions (jamais recadree), centree dans la fenetre.
+    void drawCornerBrackets (juce::Graphics&, juce::Rectangle<int> area);
+
+    juce::Image logoImage;
 
     AcidTB303AudioProcessor& processorRef;
 
@@ -44,6 +55,17 @@ private:
     // (clic / Maj+clic / Alt+clic / molette) dans une bulle (CallOutBox).
     juce::TextButton helpButton { "?" };
     void showHelp();
+
+    // Habillage visuel "Matrix" (Phase 4) : noir + vert acide, sans
+    // reference a la TB-303. Applique via setLookAndFeel dans le
+    // constructeur, retire explicitement dans le destructeur.
+    acid::AcidLookAndFeel lookAndFeel;
+
+    // Zones memorisees par resized(), redessinees comme "panneaux" dans
+    // paint() pour regrouper visuellement les knobs et le bas de l'UI
+    // (Phase 4b -- casse l'effet "terminal plat").
+    juce::Rectangle<int> knobsPanelBounds;
+    juce::Rectangle<int> bottomPanelBounds;
 
     using SliderAttachment   = juce::AudioProcessorValueTreeState::SliderAttachment;
     using ComboBoxAttachment = juce::AudioProcessorValueTreeState::ComboBoxAttachment;

@@ -21,6 +21,10 @@ juce_add_plugin(FatalAcidRat
     FORMATS VST3 Standalone
     PRODUCT_NAME "Fatal-Acid-Rat")
 
+juce_add_binary_data(FatalAcidRatAssets
+    SOURCES
+        Source/Assets/FatalAcidRatLogo.png)
+
 target_sources(FatalAcidRat
     PRIVATE
         Source/PluginProcessor.cpp
@@ -29,7 +33,8 @@ target_sources(FatalAcidRat
         Source/DiodeLadderFilter.h
         Source/Envelope.h
         Source/Sequencer.h
-        Source/StepSequencerView.h)
+        Source/StepSequencerView.h
+        Source/AcidLookAndFeel.h)
 
 target_compile_definitions(FatalAcidRat
     PUBLIC
@@ -42,6 +47,7 @@ target_link_libraries(FatalAcidRat
     PRIVATE
         juce::juce_audio_utils
         juce::juce_dsp
+        FatalAcidRatAssets
     PUBLIC
         juce::juce_recommended_config_flags
         juce::juce_recommended_lto_flags

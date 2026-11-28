@@ -2,6 +2,7 @@
 
 #include <juce_gui_basics/juce_gui_basics.h>
 #include "PluginProcessor.h"
+#include "AcidLookAndFeel.h"
 
 namespace acid
 {
@@ -45,42 +46,73 @@ public:
             const bool accent  = step.accent.load();
             const bool slide   = step.slide.load();
 
-            juce::Colour colour = enabled
-                ? (accent ? juce::Colour (0xffe0533d) : juce::Colour (0xff3d7ae0))
-                : juce::Colour (0xff2a2e35);
+            juce::Colour fill         = colours::panel;
+            juce::Colour border       = colours::greenDark;
+            juce::Colour noteTextCol  = colours::greenDim;
 
-            if (i == activeStep)
-                colour = colour.brighter (0.5f);
-
-            g.setColour (colour);
-            g.fillRoundedRectangle (cell, 3.0f);
-
-            if (slide)
+            if (enabled)
             {
-                g.setColour (juce::Colours::white.withAlpha (0.85f));
-                g.fillRect (cell.removeFromRight (4.0f));
+                if (accent)
+                {
+                    // Pas accentue : plein vert vif (le plus lumineux de la
+                    // grille), texte sombre pour rester lisible dessus.
+                    fill        = colours::green;
+                    border      = colours::green;
+                    noteTextCol = colours::background;
+                }
+                else
+                {
+                    fill        = colours::greenDark;
+                    border      = colours::greenDim;
+                    noteTextCol = colours::green;
+                }
             }
 
-            g.setColour (juce::Colours::black.withAlpha (0.35f));
-            g.drawRoundedRectangle (cell, 3.0f, 1.0f);
+            g.setColour (fill);
+            g.fillRoundedRectangle (cell, 4.0f);
+
+            g.setColour (border);
+            g.drawRoundedRectangle (cell, 4.0f, 1.0f);
+
+            // Pas en cours de lecture : lisere vert vif par-dessus, avec une
+            // legere lueur, quel que soit l'etat du pas.
+            if (i == activeStep)
+            {
+                g.setColour (colours::green.withAlpha (0.25f));
+                g.fillRoundedRectangle (cell.expanded (1.5f), 5.0f);
+                g.setColour (colours::green);
+                g.drawRoundedRectangle (cell.reduced (0.5f), 4.0f, 2.2f);
+            }
+
+            // Glide depuis le pas precedent : petit repere sombre en coin,
+            // visible aussi bien sur un pas sombre qu'accentue.
+            if (slide)
+            {
+                juce::Path marker;
+                marker.addTriangle (cell.getX(), cell.getBottom(),
+                                     cell.getX() + 9.0f, cell.getBottom(),
+                                     cell.getX(), cell.getBottom() - 9.0f);
+                g.setColour (colours::background);
+                g.fillPath (marker);
+            }
 
             // Repere visuel toutes les 4 pas (temps), comme les groupes
             // de 4 du sequenceur du vrai 303.
             if (i % 4 == 0 && i != 0)
             {
-                g.setColour (juce::Colours::black.withAlpha (0.6f));
+                g.setColour (colours::background.withAlpha (0.8f));
                 g.fillRect (juce::Rectangle<float> (bounds.getX() + (float) i * cellWidth - 1.0f,
                                                      bounds.getY(), 2.0f, bounds.getHeight()));
             }
 
-            // Nom de la note, petit, en bas de chaque pas actif -- aide a
-            // s'y retrouver pendant l'edition.
+            // Nom de la note, en bas de chaque pas actif -- agrandi en
+            // Phase 4b pour rester lisible dans la fenetre elargie.
             if (enabled)
             {
-                g.setColour (juce::Colours::black.withAlpha (0.8f));
-                g.setFont (juce::FontOptions (9.0f));
+                g.setColour (noteTextCol);
+                g.setFont (juce::FontOptions (12.0f).withStyle ("Bold"));
                 g.drawFittedText (juce::MidiMessage::getMidiNoteName (step.note.load(), true, true, 3),
-                                   cell.getSmallestIntegerContainer(),
+                                   cell.reduced (1.0f, 2.0f).getSmallestIntegerContainer(),
                                    juce::Justification::centredBottom, 1);
             }
         }
