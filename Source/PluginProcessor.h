@@ -2,11 +2,13 @@
 
 #include <juce_audio_processors/juce_audio_processors.h>
 #include <atomic>
+#include <array>
 #include <vector>
 
 #include "Oscillator.h"
 #include "DiodeLadderFilter.h"
 #include "Envelope.h"
+#include "Sequencer.h"
 
 class AcidTB303AudioProcessor : public juce::AudioProcessor
 {
@@ -52,6 +54,8 @@ public:
     static constexpr const char* decayParamId     = "decay";
     static constexpr const char* accentParamId    = "accent";
     static constexpr const char* waveformParamId  = "waveform";
+    static constexpr const char* glideTimeParamId = "glideTime";
+    static constexpr const char* seqOnParamId     = "seqOn";
 
     // Etat de clavier MIDI virtuel : permet de tester le son directement
     // depuis l'interface (clavier a l'ecran), sans controleur MIDI
@@ -59,12 +63,24 @@ public:
     // juce::MidiKeyboardComponent.
     juce::MidiKeyboardState keyboardState;
 
+    // --- Sequenceur interne 16 pas (Phase 3.3) ---
+    // Quand le parametre "Seq" est actif, processBlock ignore le clavier
+    // MIDI/virtuel et pilote l'oscillateur/l'enveloppe directement depuis
+    // ce pattern, cale sur la position/tempo de l'hote (play/stop + BPM
+    // d'Ableton). Les pas sont exposes publiquement (lus/ecrits depuis
+    // l'editeur, thread message) ; sequencerCurrentStep permet a
+    // l'interface de surligner le pas en cours de lecture.
+    static constexpr int sequencerNumSteps = 16;
+    std::array<acid::SequencerStep, sequencerNumSteps> sequencerSteps;
+    std::atomic<int> sequencerCurrentStep { -1 };
+
 private:
-    // --- Gestion monophonique simple (sans glide pour l'instant) ---
+    // --- Gestion monophonique avec glide/legato (Phase 3) ---
     // Pile des notes MIDI actuellement maintenues, pour une priorite
     // "derniere note jouee" classique sur un synthe mono : si on relache
     // la note la plus recente alors qu'une autre est encore maintenue,
-    // on reprend la precedente sans redeclencher l'enveloppe.
+    // on reprend la precedente sans redeclencher l'enveloppe (et en
+    // glissant vers elle si le glide est actif).
     std::vector<int> heldNotes;
     int currentNote          = -1;
     float currentVelocity01  = 0.0f;
@@ -72,6 +88,12 @@ private:
 
     void handleNoteOn (int midiNote, float velocity01);
     void handleNoteOff (int midiNote);
+
+    // --- Moteur du sequenceur interne (Phase 3.3) ---
+    void processSequencer (int numSamples);
+    void sequencerTriggerStep (int stepIndex);
+
+    int lastTriggeredSequencerStep = -1;
 
     acid::Oscillator       oscillator;
     acid::DiodeLadderFilter filter;
@@ -94,6 +116,8 @@ private:
     std::atomic<float>* decayParam     = nullptr;
     std::atomic<float>* accentParam    = nullptr;
     std::atomic<float>* waveformParam  = nullptr;
+    std::atomic<float>* glideTimeParam = nullptr;
+    std::atomic<float>* seqOnParam     = nullptr;
 
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (AcidTB303AudioProcessor)
 };

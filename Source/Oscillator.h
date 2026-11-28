@@ -34,10 +34,48 @@ public:
         updatePhaseIncrement();
     }
 
+    // Change la frequence immediatement (pas de glide) : utilise au
+    // declenchement d'une note "fraiche" (aucune autre note tenue avant).
     void setFrequency (double newFrequencyHz) noexcept
     {
-        frequencyHz = newFrequencyHz;
+        frequencyHz       = newFrequencyHz;
+        targetFrequencyHz = newFrequencyHz;
+        logFrequency      = std::log2 (frequencyHz);
+        gliding           = false;
         updatePhaseIncrement();
+    }
+
+    // Duree du glide (portamento), en secondes. 0 = pas de glide du tout
+    // (glideToFrequency se comporte alors comme setFrequency).
+    void setGlideTimeSeconds (double seconds) noexcept
+    {
+        glideTimeSeconds = seconds > 0.0 ? seconds : 0.0;
+    }
+
+    // Glisse progressivement de la frequence courante vers newFrequencyHz,
+    // sur la duree fixee par setGlideTimeSeconds -- le "slide" caracteristique
+    // du TB-303 en legato. Le glide se fait de maniere lineaire en hauteur
+    // (log2 de la frequence), pas lineaire en Hz : ca correspond au
+    // comportement 1V/octave du vrai circuit, et ca "sonne" constant quelle
+    // que soit la distance entre les deux notes.
+    void glideToFrequency (double newFrequencyHz) noexcept
+    {
+        targetFrequencyHz = newFrequencyHz;
+
+        if (glideTimeSeconds <= 0.0 || sampleRate <= 0.0)
+        {
+            setFrequency (newFrequencyHz);
+            return;
+        }
+
+        const double targetLog    = std::log2 (targetFrequencyHz);
+        const double totalSamples = glideTimeSeconds * sampleRate;
+
+        logFrequencyIncrement = totalSamples > 0.0
+            ? (targetLog - logFrequency) / totalSamples
+            : 0.0;
+
+        gliding = true;
     }
 
     void setWaveform (Waveform newWaveform) noexcept
@@ -47,7 +85,9 @@ public:
 
     // Repart de phase 0 : utile au declenchement d'une nouvelle note pour
     // un son d'attaque bien net (sinon on entend un petit "clic" de phase
-    // aleatoire a chaque note).
+    // aleatoire a chaque note). A ne PAS appeler en legato/glide : la
+    // continuite de phase fait partie du "slide" du 303 (pas de clic entre
+    // les deux notes glissees).
     void resetPhase() noexcept
     {
         phase = 0.0;
@@ -56,6 +96,9 @@ public:
     // Renvoie un echantillon dans [-1, 1] et avance la phase d'un pas.
     float getNextSample() noexcept
     {
+        if (gliding)
+            advanceGlide();
+
         float sample = 0.0f;
 
         switch (waveform)
@@ -75,6 +118,25 @@ private:
     void updatePhaseIncrement() noexcept
     {
         phaseIncrement = frequencyHz / sampleRate;
+    }
+
+    void advanceGlide() noexcept
+    {
+        logFrequency += logFrequencyIncrement;
+
+        const double targetLog = std::log2 (targetFrequencyHz);
+        const bool reached = logFrequencyIncrement >= 0.0
+            ? (logFrequency >= targetLog)
+            : (logFrequency <= targetLog);
+
+        if (reached)
+        {
+            logFrequency = targetLog;
+            gliding      = false;
+        }
+
+        frequencyHz = std::exp2 (logFrequency);
+        updatePhaseIncrement();
     }
 
     // Correction PolyBLEP : polynome du 2nd degre applique sur un
@@ -130,6 +192,13 @@ private:
     double phase          = 0.0;
     double phaseIncrement = 0.0;
     Waveform waveform     = Waveform::saw;
+
+    // --- Glide / portamento ---
+    double targetFrequencyHz     = 110.0;
+    double glideTimeSeconds      = 0.0;
+    double logFrequency          = std::log2 (110.0);
+    double logFrequencyIncrement = 0.0;
+    bool   gliding                = false;
 };
 
 } // namespace acid

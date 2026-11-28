@@ -24,10 +24,12 @@ juce_add_plugin(AcidTB303
 target_sources(AcidTB303
     PRIVATE
         Source/PluginProcessor.cpp
-        Source/PluginEditor.cpp
+        Source/EditorComponent.cpp
         Source/Oscillator.h
         Source/DiodeLadderFilter.h
-        Source/Envelope.h)
+        Source/Envelope.h
+        Source/Sequencer.h
+        Source/StepSequencerView.h)
 
 target_compile_definitions(AcidTB303
     PUBLIC
